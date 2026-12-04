@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Opinie klubowiczów')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <span class="text-accent fw-bold text-uppercase small">Głos społeczności</span>
+                    <h1 class="fw-bold text-white mt-1 mb-2">Opinie o siłowni</h1>
+                    <p class="text-secondary mb-0">
+                        Sprawdź wrażenia naszych klubowiczów lub podziel się swoją opinią o sprzęcie, atmosferze i trenerach.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-inline-flex align-items-center gap-3 gym-card px-4 py-3">
+                        <div class="fs-2 fw-bold text-white"
+                             th:text="${reviewCount > 0 ? #numbers.formatDecimal(averageRating, 1, 1) : '—'}">4.7</div>
+                        <div class="text-start">
+                            <div class="text-gold">
+                                <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                   class="bi"
+                                   th:classappend="${averageRating >= star ? 'bi-star-fill' : (averageRating >= star - 0.5 ? 'bi-star-half' : 'bi-star')}"></i>
+                            </div>
+                            <div class="small text-secondary">Liczba opinii: <strong th:text="${reviewCount}">3</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <!-- Lista opinii -->
+            <div class="col-lg-8">
+                <div class="d-grid gap-3">
+                    <div class="gym-card p-4" th:each="rev : ${reviews}">
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="avatar-circle avatar-circle-sm" th:text="${rev.author.initials}">JW</div>
+                                <div>
+                                    <div class="fw-bold text-white" th:text="${rev.author.fullName}">Jan Wiśniewski</div>
+                                    <div class="small text-secondary"
+                                         th:text="${#temporals.format(rev.createdAt, 'dd.MM.yyyy HH:mm')}">03.12.2026 18:20</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="text-gold">
+                                    <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                       class="bi"
+                                       th:classappend="${star <= rev.rating ? 'bi-star-fill' : 'bi-star'}"></i>
+                                </div>
+                                <form th:if="${currentUserId != null and currentUserId == rev.author.id}"
+                                      th:action="@{/panel/opinie/usun/{id}(id=${rev.id})}" method="post"
+                                      onsubmit="return confirm('Czy na pewno chcesz usunąć swoją opinię?');">
+                                    <input type="hidden" name="source" value="opinie">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Usuń moją opinię">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <p class="text-light mb-0 mt-3" th:text="${rev.content}">Treść opinii...</p>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(reviews)}" class="gym-card p-5 text-center text-secondary">
+                        Brak wystawionych opinii. Bądź pierwszą osobą, która oceni nasz klub!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel boczny: dodawanie opinii -->
+            <div class="col-lg-4">
+                <div class="gym-card p-4 sticky-lg-top" style="top: 90px;">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-chat-heart text-accent me-2"></i>Dodaj swoją opinię
+                    </h4>
+
+                    <div sec:authorize="isAnonymous()">
+                        <p class="text-secondary small mb-3">
+                            Wystawianie opinii jest dostępne dla zalogowanych klubowiczów.
+                        </p>
+                        <a th:href="@{/login}" class="btn btn-gym w-100">
+                            Zaloguj się, aby ocenić
+                        </a>
+                    </div>
+
+                    <div sec:authorize="isAuthenticated()">
+                        <form th:action="@{/panel/opinie/dodaj}" th:object="${reviewDto}" method="post">
+                            <input type="hidden" name="source" value="opinie">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Ocena (1–5 gwiazdek)</label>
+                                <select th:field="*{rating}" class="form-select" required>
+                                    <option value="5">5 &#9733;&#9733;&#9733;&#9733;&#9733; – Rewelacyjnie</option>
+                                    <option value="4">4 &#9733;&#9733;&#9733;&#9733; – Bardzo dobrze</option>
+                                    <option value="3">3 &#9733;&#9733;&#9733; – Dobrze</option>
+                                    <option value="2">2 &#9733;&#9733; – Przeciętnie</option>
+                                    <option value="1">1 &#9733; – Słabo</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Twoja opinia</label>
+                                <textarea th:field="*{content}" rows="4" class="form-control"
+                                          placeholder="Napisz co sądzisz o sprzęcie, atmosferze lub treningach..." required minlength="5"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-gym w-100">
+                                <i class="bi bi-send-fill me-1"></i>Opublikuj opinię
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

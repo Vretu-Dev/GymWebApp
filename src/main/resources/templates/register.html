@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rejestracja')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-6">
+                <div class="gym-card p-4 p-md-5 shadow-lg">
+                    <div class="text-center mb-4">
+                        <span class="navbar-brand-badge navbar-brand-badge-lg mb-3">
+                            <svg th:replace="~{fragments/layout :: ratIcon(42)}"></svg>
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">Dołącz do GymRats</h1>
+                        <p class="text-secondary small mb-0">Załóż bezpłatne konto, aby kupować karnety i rezerwować treningi</p>
+                    </div>
+
+                    <form th:action="@{/register}" th:object="${registerDto}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="firstName" class="form-label small fw-semibold">Imię *</label>
+                                <input type="text" id="firstName" th:field="*{firstName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('firstName') ? 'is-invalid' : ''}"
+                                       placeholder="Jan" required>
+                                <div class="invalid-feedback" th:errors="*{firstName}">Błąd imienia</div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="lastName" class="form-label small fw-semibold">Nazwisko *</label>
+                                <input type="text" id="lastName" th:field="*{lastName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('lastName') ? 'is-invalid' : ''}"
+                                       placeholder="Kowalski" required>
+                                <div class="invalid-feedback" th:errors="*{lastName}">Błąd nazwiska</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="email" class="form-label small fw-semibold">Adres e-mail *</label>
+                                <input type="email" id="email" th:field="*{email}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('email') ? 'is-invalid' : ''}"
+                                       placeholder="jan.kowalski@example.com" required>
+                                <div class="invalid-feedback" th:errors="*{email}">Błąd adresu e-mail</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="phone" class="form-label small fw-semibold">
+                                    Numer telefonu <span class="text-secondary fw-normal">(opcjonalny)</span>
+                                </label>
+                                <input type="tel" id="phone" th:field="*{phone}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('phone') ? 'is-invalid' : ''}"
+                                       placeholder="np. +48 600 700 800">
+                                <div class="invalid-feedback" th:errors="*{phone}">Błąd telefonu</div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="password" class="form-label small fw-semibold">Hasło * (min. 5 znaków)</label>
+                                <input type="password" id="password" th:field="*{password}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('password') ? 'is-invalid' : ''}"
+                                       placeholder="Wpisz hasło" required>
+                                <div class="invalid-feedback" th:errors="*{password}">Błąd hasła</div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <label for="confirmPassword" class="form-label small fw-semibold">Powtórz hasło *</label>
+                                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('confirmPassword') ? 'is-invalid' : ''}"
+                                       placeholder="Powtórz hasło" required>
+                                <div class="invalid-feedback" th:errors="*{confirmPassword}">Hasła nie są zgodne</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gym w-100 py-2 mt-4 mb-3">
+                            <i class="bi bi-check2-circle me-1"></i>Utwórz konto
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-secondary border-top border-secondary border-opacity-25 pt-3">
+                        Masz już konto?
+                        <a th:href="@{/login}" class="text-accent fw-semibold text-decoration-none ms-1">
+                            Przejdź do logowania
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

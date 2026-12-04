@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lokalizacja i kontakt')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <span class="text-accent fw-bold text-uppercase small">Odwiedź nas</span>
+            <h1 class="fw-bold text-white mt-1 mb-2">Lokalizacja, godziny otwarcia i kontakt</h1>
+            <p class="text-secondary mb-0">
+                Znajdujemy się w ścisłym centrum Warszawy – 2 minuty pieszo od Dworca Centralnego i stacji metra Centrum.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="gym-card p-4 mb-4">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-geo-alt-fill text-accent me-2"></i>Dane teleadresowe
+                    </h4>
+                    <ul class="list-unstyled d-grid gap-3 mb-0">
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-building text-accent fs-5"></i>
+                            <div>
+                                <div class="fw-semibold text-white">Adres klubu</div>
+                                <div class="text-secondary small">GymRats, ul. Złota 44 (poziom +1), 00-120 Warszawa</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-telephone text-accent fs-5"></i>
+                            <div>
+                                <div class="fw-semibold text-white">Recepcja główna</div>
+                                <div class="text-secondary small">+48 22 400 50 60 &bull; +48 500 900 100</div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-envelope text-accent fs-5"></i>
+                            <div>
+                                <div class="fw-semibold text-white">Adres e-mail</div>
+                                <div class="text-secondary small">
+                                    <a href="mailto:kontakt@gymrats.pl" class="text-accent text-decoration-none">kontakt@gymrats.pl</a>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="d-flex gap-3">
+                            <i class="bi bi-p-square text-accent fs-5"></i>
+                            <div>
+                                <div class="fw-semibold text-white">Udogodnienia i dojazd</div>
+                                <div class="text-secondary small">2h bezpłatnego parkingu podziemnego dla klubowiczów oraz stojaki rowerowe przed wejściem.</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="gym-card p-4">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-clock-fill text-accent me-2"></i>Godziny otwarcia
+                    </h4>
+                    <table class="table table-gym table-sm align-middle mb-0">
+                        <tbody>
+                        <tr>
+                            <td class="text-secondary py-2">Poniedziałek – Piątek</td>
+                            <td class="text-end fw-bold text-white py-2">06:00 – 23:00</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary py-2">Sobota</td>
+                            <td class="text-end fw-bold text-white py-2">08:00 – 21:00</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary py-2">Niedziela i święta</td>
+                            <td class="text-end fw-bold text-white py-2">08:00 – 21:00</td>
+                        </tr>
+                        <tr>
+                            <td class="text-secondary py-2 border-0">Strefa Saun Wellness</td>
+                            <td class="text-end fw-semibold text-accent py-2 border-0">Codziennie 16:00 – 22:30</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Osadzona mapa OpenStreetMap -->
+            <div class="col-lg-7">
+                <div class="gym-card p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center px-2 pb-3">
+                        <span class="fw-bold text-white"><i class="bi bi-map text-accent me-2"></i>Mapa dojazdu</span>
+                        <a href="https://www.openstreetmap.org/?mlat=52.2315&amp;mlon=21.0025#map=16/52.2315/21.0025"
+                           target="_blank" rel="noopener" class="small text-accent text-decoration-none">
+                            Otwórz większą mapę <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                    </div>
+                    <iframe class="map-frame flex-grow-1"
+                            title="Mapa lokalizacji siłowni GymRats"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=20.9940%2C52.2275%2C21.0110%2C52.2355&amp;layer=mapnik&amp;marker=52.2315%2C21.0025"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

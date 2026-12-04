@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Aktualności i oferta')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <span class="text-accent fw-bold text-uppercase small">Oferta klubu i ogłoszenia</span>
+            <h1 class="fw-bold text-white mt-1 mb-2">Aktualności GymRats</h1>
+            <p class="text-secondary mb-0">
+                Bądź na bieżąco z nowościami sprzętowymi, wydarzeniami sportowymi i pełną ofertą naszej siłowni.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <!-- Lista aktualności z bazy H2 -->
+        <div class="row g-4 mb-5">
+            <div class="col-12" th:each="item : ${newsItems}">
+                <article class="gym-card gym-card-hover p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <span class="badge text-bg-dark border border-secondary text-accent px-3 py-2"
+                              th:text="${item.category}">Oferta</span>
+                        <span class="small text-secondary">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            <span th:text="${#temporals.format(item.publishedAt, 'dd.MM.yyyy HH:mm')}">04.12.2026 10:00</span>
+                        </span>
+                    </div>
+                    <h3 class="h4 fw-bold text-white mb-2" th:text="${item.title}">Tytuł wpisu</h3>
+                    <p class="text-secondary mb-0" th:text="${item.content}">Treść wpisu...</p>
+                </article>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(newsItems)}">
+                <div class="gym-card p-5 text-center text-secondary">
+                    <i class="bi bi-newspaper fs-1 d-block mb-2"></i>
+                    Aktualnie brak wpisów w dziale aktualności.
+                </div>
+            </div>
+        </div>
+
+        <!-- Podsumowanie pełnej oferty klubu -->
+        <div class="gym-card p-4 p-lg-5">
+            <h3 class="fw-bold text-white mb-4">
+                <i class="bi bi-stars text-accent me-2"></i>Co dokładnie oferuje nasz klub?
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-white">1. Strefa Siłowa Pro</h5>
+                    <p class="text-secondary small mb-0">
+                        8 stanowisk typu Power Rack, 4 pomosty do podnoszenia ciężarów, pełen zestaw maszyn półwolnych oraz dwa rzędy hantli od 2 kg do 60 kg.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-white">2. Zajęcia Fitness i Cross</h5>
+                    <p class="text-secondary small mb-0">
+                        Sala klimatyzowana do zajęć grupowych: Cross-Conditioning, Kettlebell Hardstyle, ABT, Mobility oraz Zdrowy Kręgosłup prowadzone codziennie.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-white">3. Strefa Wellness i Bar</h5>
+                    <p class="text-secondary small mb-0">
+                        Przestronna sauna fińska, prysznice z nielimitowanym czasem, bezpłatny parking na 80 aut oraz fit-bar z odżywkami białkowymi i kawą specialty.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

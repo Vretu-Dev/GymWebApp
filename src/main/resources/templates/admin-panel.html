@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel Administratora')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge badge-gold mb-2">CENTRUM ADMINISTRACYJNE</span>
+                    <h1 class="h2 fw-bold text-white mb-1">Panel Administratora</h1>
+                    <p class="text-secondary small mb-0">
+                        Zarządzaj kontami i rolami użytkowników, karnetami, moderacją opinii oraz aktualnościami klubu.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="#uzytkownicy" class="btn btn-outline-dust btn-sm">Użytkownicy</a>
+                    <a href="#karnety" class="btn btn-outline-dust btn-sm">Karnety</a>
+                    <a href="#opinie" class="btn btn-outline-dust btn-sm">Moderacja opinii</a>
+                    <a href="#aktualnosci" class="btn btn-outline-dust btn-sm">Aktualności</a>
+                    <a th:href="@{/panel}" class="btn btn-outline-gym btn-sm">
+                        <i class="bi bi-person-badge me-1"></i>Mój panel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+
+        <!-- 1. ZARZĄDZANIE UŻYTKOWNIKAMI -->
+        <section id="uzytkownicy" class="gym-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h4 fw-bold text-white mb-0">
+                    <i class="bi bi-people-fill text-accent me-2"></i>1. Zarządzanie użytkownikami
+                </h3>
+                <span class="badge text-bg-dark border border-secondary"
+                      th:text="'Liczba kont: ' + ${#lists.size(users)}">Liczba kont: 5</span>
+            </div>
+
+            <!-- Tabela wszystkich użytkowników -->
+            <div class="table-responsive mb-4">
+                <table class="table table-gym align-middle small mb-0">
+                    <thead>
+                    <tr class="text-secondary text-uppercase">
+                        <th>ID</th>
+                        <th>Imię i nazwisko</th>
+                        <th>E-mail / Telefon</th>
+                        <th>Karnet</th>
+                        <th>Zmiana roli</th>
+                        <th class="text-end">Akcje</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td class="text-secondary" th:text="'#' + ${u.id}">#1</td>
+                        <td>
+                            <div class="fw-bold text-white" th:text="${u.fullName}">Jan Wiśniewski</div>
+                            <span class="badge"
+                                  th:classappend="${u.role.name() == 'ROLE_ADMIN' ? 'badge-gold' : (u.role.name() == 'ROLE_TRAINER' ? 'badge-trainer' : 'bg-secondary')}"
+                                  th:text="${u.role.displayName}">Użytkownik</span>
+                        </td>
+                        <td>
+                            <div class="text-light" th:text="${u.email}">jan@example.com</div>
+                            <div class="text-secondary" th:text="${u.phone != null ? u.phone : '—'}">+48 600 000 000</div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="'text-bg-' + ${u.membershipStatus.badgeColor}"
+                                  th:text="${u.membershipStatus.displayName}">AKTYWNY</span>
+                            <div th:if="${u.membership != null}" class="text-secondary mt-1">
+                                <span th:text="${u.membership.plan.name}">Karnet Open</span>
+                                (do <span th:text="${#temporals.format(u.membership.endDate, 'dd.MM.yyyy')}"></span>)
+                            </div>
+                        </td>
+                        <td style="min-width: 230px;">
+                            <form th:action="@{/admin/uzytkownicy/{id}/rola(id=${u.id})}" method="post" class="d-flex gap-1">
+                                <select name="role" class="form-select form-select-sm">
+                                    <option th:each="r : ${roles}"
+                                            th:value="${r}"
+                                            th:selected="${r == u.role}"
+                                            th:text="${r.name().replace('ROLE_', '') + ' (' + r.displayName + ')'}">
+                                    </option>
+                                </select>
+                                <button type="submit" class="btn btn-outline-gym btn-sm">Zapisz</button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <form th:action="@{/admin/uzytkownicy/{id}/usun(id=${u.id})}" method="post"
+                                  th:data-confirm="${'Czy na pewno usunąć konto użytkownika ' + u.email + ' wraz z jego karnetami, rezerwacjami i opiniami?'}"
+                                  onsubmit="return confirm(this.getAttribute('data-confirm'));">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Usuń
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tworzenie nowego konta przez administratora -->
+            <div class="stat-box">
+                <h5 class="fw-bold text-white mb-3">
+                    <i class="bi bi-person-plus text-accent me-2"></i>Utwórz nowe konto użytkownika
+                </h5>
+                <form th:action="@{/admin/uzytkownicy/dodaj}" th:object="${createUserDto}" method="post" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Imię *</label>
+                            <input type="text" th:field="*{firstName}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('firstName') ? 'is-invalid' : ''}" required>
+                            <div class="invalid-feedback" th:errors="*{firstName}">Błąd</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Nazwisko *</label>
+                            <input type="text" th:field="*{lastName}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('lastName') ? 'is-invalid' : ''}" required>
+                            <div class="invalid-feedback" th:errors="*{lastName}">Błąd</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">E-mail *</label>
+                            <input type="email" th:field="*{email}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('email') ? 'is-invalid' : ''}" required>
+                            <div class="invalid-feedback" th:errors="*{email}">Błąd</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Telefon (opcjonalnie)</label>
+                            <input type="text" th:field="*{phone}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('phone') ? 'is-invalid' : ''}">
+                            <div class="invalid-feedback" th:errors="*{phone}">Błąd</div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Hasło *</label>
+                            <input type="password" th:field="*{password}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('password') ? 'is-invalid' : ''}" required>
+                            <div class="invalid-feedback" th:errors="*{password}">Błąd</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Rola *</label>
+                            <select th:field="*{role}" class="form-select form-select-sm">
+                                <option th:each="r : ${roles}" th:value="${r}"
+                                        th:text="${r.name().replace('ROLE_', '') + ' – ' + r.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Specjalizacja (dla trenera)</label>
+                            <input type="text" th:field="*{specialization}" class="form-control form-control-sm"
+                                   placeholder="Opcjonalnie">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-gym btn-sm w-100 py-2">
+                                <i class="bi bi-plus-circle me-1"></i>Dodaj użytkownika
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. ZARZĄDZANIE KARNETAMI UŻYTKOWNIKÓW -->
+        <section id="karnety" class="gym-card p-4 mb-4">
+            <h3 class="h4 fw-bold text-white mb-3">
+                <i class="bi bi-ticket-perforated-fill text-accent me-2"></i>2. Zarządzanie karnetami użytkowników
+            </h3>
+
+            <div class="row g-4 mb-4">
+                <!-- Nadawanie nowego karnetu -->
+                <div class="col-lg-6">
+                    <div class="stat-box h-100">
+                        <h6 class="fw-bold text-white mb-2">Nadaj karnet od dzisiaj</h6>
+                        <p class="small text-secondary mb-3">
+                            Przypisuje wybrany plan karnetu od dzisiejszej daty na pełny okres trwania planu.
+                        </p>
+                        <form th:action="@{/admin/karnety/nadaj}" method="post" class="row g-2">
+                            <div class="col-sm-6">
+                                <label class="form-label small">Użytkownik</label>
+                                <select name="userId" class="form-select form-select-sm" required>
+                                    <option th:each="u : ${users}" th:value="${u.id}"
+                                            th:text="${u.fullName + ' (' + u.email + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small">Plan karnetu</label>
+                                <select name="planId" class="form-select form-select-sm" required>
+                                    <option th:each="p : ${plans}" th:value="${p.id}"
+                                            th:text="${p.name + ' (' + p.durationDays + ' dni)'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-gym btn-sm w-100">
+                                    <i class="bi bi-award-fill me-1"></i>Nadaj karnet
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Przedłużanie karnetu -->
+                <div class="col-lg-6">
+                    <div class="stat-box h-100">
+                        <h6 class="fw-bold text-white mb-2">Przedłuż karnet o wybraną liczbę dni</h6>
+                        <p class="small text-secondary mb-3">
+                            Dodaje wskazaną liczbę dni do obecnego karnetu użytkownika (lub aktywuje nowy, jeśli brak).
+                        </p>
+                        <form th:action="@{/admin/karnety/przedluz}" method="post" class="row g-2">
+                            <div class="col-sm-5">
+                                <label class="form-label small">Użytkownik</label>
+                                <select name="userId" class="form-select form-select-sm" required>
+                                    <option th:each="u : ${users}" th:value="${u.id}"
+                                            th:text="${u.fullName + ' (' + u.membershipStatus.displayName + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="form-label small">Plan (opcjonalnie)</label>
+                                <select name="planId" class="form-select form-select-sm">
+                                    <option value="">-- Bez zmiany planu --</option>
+                                    <option th:each="p : ${plans}" th:value="${p.id}" th:text="${p.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-sm-3">
+                                <label class="form-label small">Dni (+)</label>
+                                <input type="number" name="days" value="30" min="1" max="365"
+                                       class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-outline-gym btn-sm w-100">
+                                    <i class="bi bi-calendar-plus me-1"></i>Przedłuż karnet
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anulowanie aktywnych karnetów -->
+            <div class="stat-box">
+                <h6 class="fw-bold text-white mb-2">Aktywne i przypisane karnety – szybkie anulowanie</h6>
+                <div class="table-responsive">
+                    <table class="table table-gym table-sm align-middle small mb-0">
+                        <thead>
+                        <tr class="text-secondary">
+                            <th>Użytkownik</th>
+                            <th>Plan</th>
+                            <th>Status</th>
+                            <th>Ważny do</th>
+                            <th class="text-end">Anulowanie</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}" th:if="${u.membership != null}">
+                            <td class="fw-semibold text-white" th:text="${u.fullName + ' (' + u.email + ')'}"></td>
+                            <td th:text="${u.membership.plan.name}">Karnet Open</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="'text-bg-' + ${u.membershipStatus.badgeColor}"
+                                      th:text="${u.membershipStatus.displayName}">AKTYWNY</span>
+                            </td>
+                            <td th:text="${#temporals.format(u.membership.endDate, 'dd.MM.yyyy')}">30.12.2026</td>
+                            <td class="text-end">
+                                <form th:action="@{/admin/karnety/{userId}/anuluj(userId=${u.id})}" method="post"
+                                      onsubmit="return confirm('Czy na pewno anulować karnet wybranego użytkownika?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-x-circle me-1"></i>Anuluj karnet
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MODERACJA OPINII -->
+        <section id="opinie" class="gym-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h4 fw-bold text-white mb-0">
+                    <i class="bi bi-chat-square-quote-fill text-accent me-2"></i>3. Moderacja opinii
+                </h3>
+                <span class="badge text-bg-dark border border-secondary"
+                      th:text="'Opinie: ' + ${#lists.size(reviews)}">Opinie: 3</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(reviews)}" class="stat-box text-center text-secondary py-4">
+                Brak opinii w bazie danych.
+            </div>
+
+            <div class="table-responsive" th:if="${!#lists.isEmpty(reviews)}">
+                <table class="table table-gym align-middle small mb-0">
+                    <thead>
+                    <tr class="text-secondary text-uppercase">
+                        <th>Autor</th>
+                        <th>Ocena</th>
+                        <th>Treść opinii</th>
+                        <th>Data</th>
+                        <th class="text-end">Akcja</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="rev : ${reviews}">
+                        <td>
+                            <div class="fw-bold text-white" th:text="${rev.author.fullName}">Jan Wiśniewski</div>
+                            <div class="text-secondary" th:text="${rev.author.email}">jan@example.com</div>
+                        </td>
+                        <td class="text-gold text-nowrap">
+                            <span th:text="${rev.rating + ' / 5'}">5 / 5</span> &#9733;
+                        </td>
+                        <td class="text-light" th:text="${rev.content}">Treść...</td>
+                        <td class="text-secondary text-nowrap"
+                            th:text="${#temporals.format(rev.createdAt, 'dd.MM.yyyy HH:mm')}">04.12.2026</td>
+                        <td class="text-end">
+                            <form th:action="@{/admin/opinie/{id}/usun(id=${rev.id})}" method="post"
+                                  onsubmit="return confirm('Czy usunąć tę opinię?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Usuń
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. ZARZĄDZANIE AKTUALNOŚCIAMI -->
+        <section id="aktualnosci" class="gym-card p-4">
+            <h3 class="h4 fw-bold text-white mb-3">
+                <i class="bi bi-megaphone-fill text-accent me-2"></i>4. Zarządzanie aktualnościami
+            </h3>
+
+            <div class="row g-4">
+                <!-- Dodawanie aktualności -->
+                <div class="col-lg-5">
+                    <div class="stat-box h-100">
+                        <h6 class="fw-bold text-white mb-3">Dodaj nowy wpis na stronę /aktualnosci</h6>
+                        <form th:action="@{/admin/aktualnosci/dodaj}" th:object="${newsItemDto}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Tytuł wpisu *</label>
+                                <input type="text" th:field="*{title}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('title') ? 'is-invalid' : ''}"
+                                       placeholder="Np. Maraton nocnego dźwigania już w sobotę!" required>
+                                <div class="invalid-feedback" th:errors="*{title}">Podaj tytuł</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Kategoria *</label>
+                                <select th:field="*{category}" class="form-select form-select-sm">
+                                    <option value="Oferta">Oferta</option>
+                                    <option value="Nowy sprzęt">Nowy sprzęt</option>
+                                    <option value="Wydarzenie">Wydarzenie</option>
+                                    <option value="Strefa Wellness">Strefa Wellness</option>
+                                    <option value="Komunikat">Komunikat</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Treść aktualności *</label>
+                                <textarea th:field="*{content}" rows="4" class="form-control form-control-sm"
+                                          th:classappend="${#fields.hasErrors('content') ? 'is-invalid' : ''}"
+                                          placeholder="Wpisz pełną treść ogłoszenia..." required></textarea>
+                                <div class="invalid-feedback" th:errors="*{content}">Podaj treść</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gym btn-sm w-100 py-2">
+                                <i class="bi bi-plus-lg me-1"></i>Opublikuj aktualność
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lista opublikowanych aktualności -->
+                <div class="col-lg-7">
+                    <h6 class="fw-bold text-white mb-3">Opublikowane wpisy</h6>
+                    <div th:if="${#lists.isEmpty(newsItems)}" class="stat-box text-center text-secondary py-4">
+                        Brak opublikowanych aktualności.
+                    </div>
+
+                    <div class="d-grid gap-3" th:if="${!#lists.isEmpty(newsItems)}">
+                        <div class="stat-box" th:each="item : ${newsItems}">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div>
+                                    <span class="badge text-bg-dark border border-secondary text-accent me-2"
+                                          th:text="${item.category}">Oferta</span>
+                                    <span class="small text-secondary"
+                                          th:text="${#temporals.format(item.publishedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                                    <h6 class="fw-bold text-white mt-2 mb-1" th:text="${item.title}">Tytuł</h6>
+                                </div>
+                                <form th:action="@{/admin/aktualnosci/{id}/usun(id=${item.id})}" method="post"
+                                      onsubmit="return confirm('Czy na pewno usunąć ten wpis z aktualności?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <p class="small text-secondary mb-0" th:text="${item.content}">Treść...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Logowanie')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-5">
+                <div class="gym-card p-4 p-md-5 shadow-lg">
+                    <div class="text-center mb-4">
+                        <span class="navbar-brand-badge navbar-brand-badge-lg mb-3">
+                            <svg th:replace="~{fragments/layout :: ratIcon(42)}"></svg>
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">Zaloguj się do GymRats</h1>
+                        <p class="text-secondary small mb-0">Podaj adres e-mail oraz hasło przypisane do Twojego konta</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger small py-2">
+                        <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                        Nieprawidłowy adres e-mail lub hasło. Spróbuj ponownie.
+                    </div>
+
+                    <div th:if="${param.logout}" class="alert alert-info small py-2">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Zostałeś pomyślnie wylogowany z aplikacji.
+                    </div>
+
+                    <div th:if="${param.deleted}" class="alert alert-warning small py-2">
+                        <i class="bi bi-person-x-fill me-1"></i>
+                        Twoje konto oraz wszystkie powiązane dane zostały trwale usunięte.
+                    </div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="email" class="form-label small fw-semibold">Adres e-mail</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-secondary">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email" id="email" name="email" class="form-control"
+                                       placeholder="np. jan.wisniewski@example.com" required autofocus>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label small fw-semibold">Hasło</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-dark border-secondary text-secondary">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input type="password" id="password" name="password" class="form-control"
+                                       placeholder="Wpisz hasło" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gym w-100 py-2 mb-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>Zaloguj się
+                        </button>
+                    </form>
+
+                    <div class="text-center small text-secondary border-top border-secondary border-opacity-25 pt-3">
+                        Nie masz jeszcze konta?
+                        <a th:href="@{/register}" class="text-accent fw-semibold text-decoration-none ms-1">
+                            Utwórz konto klubowicza
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pomocnicza ściągawka kont startowych -->
+                <div class="gym-card p-3 mt-3 small text-secondary">
+                    <div class="fw-bold text-white mb-2">
+                        <i class="bi bi-key text-accent me-1"></i>Konta startowe do testów:
+                    </div>
+                    <div class="d-grid gap-1">
+                        <div><span class="badge badge-gold me-1">ADMIN</span> <code>admin@example.com</code> / <code>admin</code></div>
+                        <div><span class="badge badge-trainer me-1">TRENER</span> <code>marek.kowalski@gym.pl</code> / <code>trener123</code></div>
+                        <div><span class="badge badge-trainer me-1">TRENER</span> <code>anna.nowak@gym.pl</code> / <code>trener123</code></div>
+                        <div><span class="badge bg-success me-1">USER (aktywny karnet)</span> <code>jan.wisniewski@example.com</code> / <code>user123</code></div>
+                        <div><span class="badge bg-secondary me-1">USER (brak karnetu)</span> <code>katarzyna.zielinska@example.com</code> / <code>user123</code></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

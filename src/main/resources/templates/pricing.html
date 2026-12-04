@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Cennik karnetów')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container text-center">
+            <span class="text-accent fw-bold text-uppercase small">Przejrzyste zasady &bull; Zero ukrytych opłat</span>
+            <h1 class="fw-bold text-white mt-1">Cennik planów karnetów</h1>
+            <p class="text-secondary mb-0 mx-auto" style="max-width: 640px;">
+                Wybierz plan dopasowany do Twojego trybu dnia. Zakup online natychmiast aktywuje nowy karnet lub przedłuża Twój obecny o wybraną liczbę dni.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-4" th:each="plan : ${plans}">
+                <div class="gym-card p-4 h-100 d-flex flex-column position-relative"
+                     th:classappend="${plan.featured ? 'gym-card-featured' : 'gym-card-hover'}">
+
+                    <div th:if="${plan.featured}" class="mb-2">
+                        <span class="badge bg-warning text-dark fw-bold">
+                            <i class="bi bi-star-fill me-1"></i>Najczęściej wybierany
+                        </span>
+                    </div>
+
+                    <h3 class="fw-bold text-white mb-2" th:text="${plan.name}">Karnet Open</h3>
+
+                    <div class="d-flex align-items-baseline gap-2 my-3">
+                        <span class="display-5 fw-bold text-accent"
+                              th:text="${#numbers.formatDecimal(plan.price, 1, 0) + ' zł'}">149 zł</span>
+                        <span class="text-secondary">/ <span th:text="${plan.durationDays}">30</span> dni</span>
+                    </div>
+
+                    <p class="text-secondary small flex-grow-1 mb-4" th:text="${plan.benefitsDescription}">
+                        Opis korzyści planu...
+                    </p>
+
+                    <div class="border-top border-secondary border-opacity-25 pt-3 mt-auto">
+                        <!-- Dla gościa: przekierowanie do chronionego endpointu -> /login -->
+                        <div sec:authorize="isAnonymous()">
+                            <a th:href="@{/panel(planId=${plan.id})}"
+                               class="btn w-100 py-2"
+                               th:classappend="${plan.featured ? 'btn-gym' : 'btn-outline-gym'}">
+                                <i class="bi bi-bag-check-fill me-1"></i>Kup karnet
+                            </a>
+                        </div>
+
+                        <!-- Dla zalogowanego: szybki zakup z potwierdzeniem symulacji płatności -->
+                        <div sec:authorize="isAuthenticated()">
+                            <form th:action="@{/panel/karnet/kup}" method="post"
+                                  th:data-confirm="${'Potwierdzasz symulację płatności i zakup planu: ' + plan.name + ' (' + #numbers.formatDecimal(plan.price, 1, 2) + ' zł / ' + plan.durationDays + ' dni)?'}"
+                                  onsubmit="return confirm(this.getAttribute('data-confirm'));">
+                                <input type="hidden" name="planId" th:value="${plan.id}">
+                                <button type="submit" class="btn w-100 py-2"
+                                        th:classappend="${plan.featured ? 'btn-gym' : 'btn-outline-gym'}">
+                                    <i class="bi bi-credit-card-2-front-fill me-1"></i>Kup karnet
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

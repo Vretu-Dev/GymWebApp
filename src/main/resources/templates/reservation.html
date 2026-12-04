@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rezerwacja treningu personalnego')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <span class="text-accent fw-bold text-uppercase small">Indywidualna opieka trenerska</span>
+            <h1 class="fw-bold text-white mt-1 mb-2">Zarezerwuj trening personalny</h1>
+            <p class="text-secondary mb-0">
+                Wybierz trenera, dogodną datę i godzinę oraz opisz swój cel treningowy. Status rezerwacji możesz śledzić tutaj oraz w zakładce Mój panel.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <!-- Formularz rezerwacji -->
+            <div class="col-lg-5">
+                <div class="gym-card p-4">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-calendar-plus text-accent me-2"></i>Nowa rezerwacja
+                    </h4>
+
+                    <form th:action="@{/rezerwacja}" th:object="${reservationDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="trainerId" class="form-label small fw-semibold">Wybierz trenera *</label>
+                            <select id="trainerId" th:field="*{trainerId}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('trainerId') ? 'is-invalid' : ''}" required>
+                                <option value="">-- Wybierz trenera z listy --</option>
+                                <option th:each="tr : ${trainers}"
+                                        th:value="${tr.id}"
+                                        th:text="${tr.fullName + ' — ' + (tr.specialization != null ? tr.specialization : 'Trener personalny')}">
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{trainerId}">Wybierz trenera</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-7">
+                                <label for="trainingDate" class="form-label small fw-semibold">Data treningu *</label>
+                                <input type="date" id="trainingDate" th:field="*{trainingDate}"
+                                       th:min="${minDate}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('trainingDate') ? 'is-invalid' : ''}" required>
+                                <div class="invalid-feedback" th:errors="*{trainingDate}">Podaj datę</div>
+                            </div>
+                            <div class="col-sm-5">
+                                <label for="trainingTime" class="form-label small fw-semibold">Godzina *</label>
+                                <input type="time" id="trainingTime" th:field="*{trainingTime}"
+                                       min="06:00" max="22:00" class="form-control"
+                                       th:classappend="${#fields.hasErrors('trainingTime') ? 'is-invalid' : ''}" required>
+                                <div class="invalid-feedback" th:errors="*{trainingTime}">Podaj godzinę</div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="clientNote" class="form-label small fw-semibold">
+                                Wiadomość / cel treningowy <span class="text-secondary fw-normal">(opcjonalnie)</span>
+                            </label>
+                            <textarea id="clientNote" th:field="*{clientNote}" rows="4" class="form-control"
+                                      th:classappend="${#fields.hasErrors('clientNote') ? 'is-invalid' : ''}"
+                                      placeholder="Np. redukcja wagi, poprawa techniki przysiadów, przebyte kontuzje..."></textarea>
+                            <div class="invalid-feedback" th:errors="*{clientNote}">Za długa notatka</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gym w-100 py-2">
+                            <i class="bi bi-check2-square me-1"></i>Wyślij zgłoszenie rezerwacji
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Podgląd obecnych rezerwacji użytkownika -->
+            <div class="col-lg-7">
+                <div class="gym-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-white mb-0">
+                            <i class="bi bi-clock-history text-accent me-2"></i>Moje rezerwacje
+                        </h4>
+                        <a th:href="@{/panel}" class="small text-accent text-decoration-none">Przejdź do Mój panel &rarr;</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(myReservations)}" class="text-center text-secondary py-5">
+                        <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                        Nie masz jeszcze żadnych zarezerwowanych treningów.
+                    </div>
+
+                    <div class="d-grid gap-3" th:if="${!#lists.isEmpty(myReservations)}">
+                        <div class="stat-box" th:each="res : ${myReservations}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div>
+                                    <span class="fw-bold text-white" th:text="${res.trainer.fullName}">Marek Kowalski</span>
+                                    <span class="text-secondary small ms-2">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        <span th:text="${#temporals.format(res.trainingDateTime, 'dd.MM.yyyy HH:mm')}">06.12.2026 18:00</span>
+                                    </span>
+                                </div>
+                                <span class="badge"
+                                      th:classappend="'text-bg-' + ${res.status.badgeColor}"
+                                      th:text="${res.status.displayName}">OCZEKUJĄCA</span>
+                            </div>
+
+                            <div th:if="${res.clientNote}" class="small text-secondary mb-2">
+                                <strong>Twój cel:</strong> <span th:text="${res.clientNote}">Notatka</span>
+                            </div>
+
+                            <div th:if="${res.trainerReply}" class="p-2 rounded bg-dark border border-secondary small text-light mt-2">
+                                <i class="bi bi-reply-fill text-accent me-1"></i>
+                                <strong>Odpowiedź trenera:</strong>
+                                <span th:text="${res.trainerReply}">Odpowiedź</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

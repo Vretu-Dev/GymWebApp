@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Panel Trenera')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <span class="badge badge-trainer mb-2">STREFA TRENERA PERSONALNEGO</span>
+                    <h1 class="h2 fw-bold text-white mb-1" th:text="'Panel Trenera: ' + ${trainer.fullName}">Panel Trenera</h1>
+                    <p class="text-secondary small mb-0">
+                        Zarządzaj swoją wizytówką na stronie <code>/trenerzy</code> oraz obsługuj rezerwacje swoich podopiecznych.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/trenerzy}" class="btn btn-outline-dust btn-sm">
+                        <i class="bi bi-eye me-1"></i>Zobacz stronę /trenerzy
+                    </a>
+                    <a th:href="@{/panel}" class="btn btn-outline-gym btn-sm">
+                        <i class="bi bi-person-badge me-1"></i>Mój panel użytkownika
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <!-- 1. Edycja profilu trenera -->
+            <div class="col-lg-4">
+                <div class="gym-card p-4">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-person-lines-fill text-accent me-2"></i>Moja wizytówka
+                    </h4>
+                    <p class="text-secondary small mb-3">
+                        Dane zapisane poniżej są natychmiast widoczne publicznie w zakładce <strong>Trenerzy</strong>.
+                    </p>
+
+                    <form th:action="@{/trener/profil}" th:object="${trainerProfileDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label for="specialization" class="form-label small fw-semibold">Specjalizacja *</label>
+                            <input type="text" id="specialization" th:field="*{specialization}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('specialization') ? 'is-invalid' : ''}"
+                                   placeholder="Np. Trójbój siłowy, redukcja, mobility" required>
+                            <div class="invalid-feedback" th:errors="*{specialization}">Podaj specjalizację</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="bio" class="form-label small fw-semibold">Opis doświadczenia i metod pracy *</label>
+                            <textarea id="bio" th:field="*{bio}" rows="6" class="form-control"
+                                      th:classappend="${#fields.hasErrors('bio') ? 'is-invalid' : ''}"
+                                      placeholder="Opisz swoje kwalifikacje i sposób prowadzenia treningów..." required></textarea>
+                            <div class="invalid-feedback" th:errors="*{bio}">Podaj opis</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-gym w-100 py-2">
+                            <i class="bi bi-floppy-fill me-1"></i>Zapisz wizytówkę trenera
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 2. Lista rezerwacji klientów -->
+            <div class="col-lg-8">
+                <div class="gym-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-white mb-0">
+                            <i class="bi bi-calendar2-week text-accent me-2"></i>Rezerwacje treningów u Ciebie
+                        </h4>
+                        <span class="badge text-bg-dark border border-secondary"
+                              th:text="'Łącznie: ' + ${#lists.size(reservations)}">Łącznie: 1</span>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(reservations)}" class="stat-box text-center text-secondary py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        Brak zgłoszonych rezerwacji od klientów.
+                    </div>
+
+                    <div class="d-grid gap-3" th:if="${!#lists.isEmpty(reservations)}">
+                        <div class="stat-box" th:each="res : ${reservations}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <div class="fs-5 fw-bold text-white" th:text="${res.client.fullName}">Jan Wiśniewski</div>
+                                    <div class="small text-secondary d-flex flex-wrap gap-3 mt-1">
+                                        <span>
+                                            <i class="bi bi-envelope text-accent me-1"></i>
+                                            <a th:href="'mailto:' + ${res.client.email} + '?subject=Trening%20personalny%20GymRats'"
+                                               class="text-light text-decoration-underline"
+                                               th:text="${res.client.email}">jan@example.com</a>
+                                        </span>
+                                        <span>
+                                            <i class="bi bi-telephone text-accent me-1"></i>
+                                            <span th:text="${res.client.phone != null ? res.client.phone : 'Brak telefonu'}">+48 605 111 222</span>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="text-end">
+                                    <span class="badge fs-6 mb-1"
+                                          th:classappend="'text-bg-' + ${res.status.badgeColor}"
+                                          th:text="${res.status.displayName}">OCZEKUJĄCA</span>
+                                    <div class="small fw-semibold text-accent">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        <span th:text="${#temporals.format(res.trainingDateTime, 'dd.MM.yyyy HH:mm')}">06.12.2026 18:00</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-2 rounded bg-dark border border-secondary border-opacity-50 small mb-3">
+                                <strong class="text-white">Notatka klienta:</strong>
+                                <span class="text-secondary"
+                                      th:text="${res.clientNote != null ? res.clientNote : 'Klient nie dodał dodatkowej wiadomości.'}"></span>
+                            </div>
+
+                            <!-- Formularz odpowiedzi i zmiany statusu -->
+                            <form th:action="@{/trener/rezerwacje/{id}/status(id=${res.id})}" method="post">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1">
+                                        Wiadomość zwrotna dla klienta (widoczna w jego panelu):
+                                    </label>
+                                    <textarea name="trainerReply" rows="2" class="form-control form-control-sm"
+                                              placeholder="Np. Termin potwierdzony! Zabierz strój sportowy i wodę..."
+                                              th:text="${res.trainerReply}"></textarea>
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                                    <a th:href="'mailto:' + ${res.client.email} + '?subject=Trening%20personalny%20(' + ${#temporals.format(res.trainingDateTime, 'dd.MM.yyyy%20HH:mm')} + ')'"
+                                       class="btn btn-outline-dust btn-sm">
+                                        <i class="bi bi-envelope-at me-1"></i>Napisz e-mail (mailto)
+                                    </a>
+
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" name="status" value="ZAAKCEPTOWANA" class="btn btn-success btn-sm px-3">
+                                            <i class="bi bi-check-lg me-1"></i>Zaakceptuj
+                                        </button>
+                                        <button type="submit" name="status" value="ODRZUCONA" class="btn btn-danger btn-sm px-3">
+                                            <i class="bi bi-x-lg me-1"></i>Odrzuć
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

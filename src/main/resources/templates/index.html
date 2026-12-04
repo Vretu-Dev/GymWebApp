@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Strona główna')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <div class="hero-badge mb-3">
+                        <i class="bi bi-fire"></i> Twój progres zaczyna się tutaj
+                    </div>
+                    <h1 class="display-4 fw-bold text-white mb-3">
+                        Zbuduj formę życia w <span class="text-accent">GymRats</span>
+                    </h1>
+                    <p class="lead text-secondary mb-4">
+                        Ponad 1 500 m² przestrzeni treningowej: strefa wolnych ciężarów Eleiko i Hammer Strength, klatki trójbojowe, strefa cardio, zajęcia grupowe oraz fińska sauna regeneracyjna.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a th:href="@{/cennik}" class="btn btn-gym btn-lg px-4">
+                            <i class="bi bi-ticket-perforated-fill me-2"></i>Sprawdź karnety
+                        </a>
+                        <a th:href="@{/rezerwacja}" class="btn btn-outline-dust btn-lg px-4">
+                            <i class="bi bi-calendar2-plus me-2"></i>Umów trening personalny
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Karta średniej oceny i statystyk siłowni -->
+                <div class="col-lg-5">
+                    <div class="gym-card p-4 shadow-lg">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-uppercase small fw-bold text-secondary">Ocena klubowiczów</span>
+                            <a th:href="@{/opinie}" class="small text-accent text-decoration-none fw-semibold">
+                                Zobacz wszystkie <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <div class="display-4 fw-bold text-white mb-0"
+                                 th:text="${reviewCount > 0 ? #numbers.formatDecimal(averageRating, 1, 1) : '—'}">4.8</div>
+                            <div>
+                                <div class="text-gold fs-5">
+                                    <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                       class="bi"
+                                       th:classappend="${averageRating >= star ? 'bi-star-fill' : (averageRating >= star - 0.5 ? 'bi-star-half' : 'bi-star')}"></i>
+                                </div>
+                                <div class="small text-secondary">
+                                    Na podstawie <strong class="text-white" th:text="${reviewCount}">3</strong> zweryfikowanych opinii
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="stat-box text-center">
+                                    <div class="fs-3 fw-bold text-accent">1 500 m²</div>
+                                    <div class="small text-secondary">Stref treningowych</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-box text-center">
+                                    <div class="fs-3 fw-bold text-accent" th:text="${trainerCount}">2</div>
+                                    <div class="small text-secondary">Trenerów ekspertów</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-box text-center">
+                                    <div class="fs-3 fw-bold text-white">06:00–23:00</div>
+                                    <div class="small text-secondary">Długie godziny otwarcia</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="stat-box text-center">
+                                    <div class="fs-3 fw-bold text-white">od 99 zł</div>
+                                    <div class="small text-secondary">Karnety 30-dniowe</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Podsumowanie oferty -->
+    <section class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <span class="text-accent fw-bold text-uppercase small">Co oferujemy</span>
+                <h2 class="fw-bold text-white mt-1">Kompleksowe strefy dla każdego celu</h2>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="gym-card gym-card-hover p-4 h-100">
+                        <div class="fs-2 text-accent mb-3"><i class="bi bi-trophy-fill"></i></div>
+                        <h5 class="fw-bold text-white">Wolne ciężary i trójbój</h5>
+                        <p class="text-secondary small mb-0">
+                            Pomosty olimpijskie, sztangi kalibrowane, hantle do 60 kg oraz rozbudowana strefa maszyn Hammer Strength.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="gym-card gym-card-hover p-4 h-100">
+                        <div class="fs-2 text-accent mb-3"><i class="bi bi-heart-pulse-fill"></i></div>
+                        <h5 class="fw-bold text-white">Cardio &amp; CrossFit</h5>
+                        <p class="text-secondary small mb-0">
+                            Bieżnie, schody treningowe, wioślarze Concept2, AirBike oraz klatka funkcjonalna z torami saneczkowymi.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="gym-card gym-card-hover p-4 h-100">
+                        <div class="fs-2 text-accent mb-3"><i class="bi bi-person-arms-up"></i></div>
+                        <h5 class="fw-bold text-white">Treningi personalne</h5>
+                        <p class="text-secondary small mb-0">
+                            Indywidualna opieka licencjonowanych trenerów, planowanie progresji oraz rezerwacja terminów online jednym kliknięciem.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="gym-card gym-card-hover p-4 h-100">
+                        <div class="fs-2 text-accent mb-3"><i class="bi bi-droplet-half"></i></div>
+                        <h5 class="fw-bold text-white">Sauna &amp; Regeneracja</h5>
+                        <p class="text-secondary small mb-0">
+                            Fińska sauna sucha, strefa stretchingu i mobility oraz pomiary składu ciała wspierające Twoją regenerację.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ostatnie aktualności -->
+    <section class="py-4">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+                <div>
+                    <span class="text-accent fw-bold text-uppercase small">Z życia klubu</span>
+                    <h2 class="fw-bold text-white mt-1 mb-0">Ostatnie aktualności</h2>
+                </div>
+                <a th:href="@{/aktualnosci}" class="btn btn-outline-gym btn-sm px-3">
+                    Wszystkie aktualności <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+
+            <div class="row g-4" th:if="${!#lists.isEmpty(latestNews)}">
+                <div class="col-lg-4" th:each="item : ${latestNews}">
+                    <article class="gym-card gym-card-hover p-4 h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="badge rounded-pill text-bg-dark border border-secondary text-accent"
+                                  th:text="${item.category}">Oferta</span>
+                            <span class="small text-secondary"
+                                  th:text="${#temporals.format(item.publishedAt, 'dd.MM.yyyy')}">01.12.2026</span>
+                        </div>
+                        <h5 class="fw-bold text-white mb-2" th:text="${item.title}">Tytuł aktualności</h5>
+                        <p class="text-secondary small mb-0 flex-grow-1" th:text="${item.content}">Treść aktualności...</p>
+                    </article>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(latestNews)}" class="gym-card p-4 text-center text-secondary">
+                Brak opublikowanych aktualności.
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcja CTA -->
+    <section class="py-5">
+        <div class="container">
+            <div class="gym-card gym-card-featured p-4 p-md-5 text-center">
+                <h2 class="fw-bold text-white mb-2">Gotowy na pierwszy trening?</h2>
+                <p class="text-secondary mb-4 mx-auto" style="max-width: 620px;">
+                    Załóż darmowe konto w minutę, aktywuj wybrany karnet online i zarezerwuj sesję z jednym z naszych trenerów personalnych.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-gym btn-lg px-4">
+                        Utwórz konto klubowicza
+                    </a>
+                    <a sec:authorize="isAuthenticated()" th:href="@{/panel}" class="btn btn-gym btn-lg px-4">
+                        Przejdź do mojego panelu
+                    </a>
+                    <a th:href="@{/trenerzy}" class="btn btn-outline-dust btn-lg px-4">
+                        Poznaj kadrę trenerską
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

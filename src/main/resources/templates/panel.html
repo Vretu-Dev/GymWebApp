@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Mój panel')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="avatar-circle" th:text="${user.initials}">JW</div>
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h1 class="h3 fw-bold text-white mb-0" th:text="${user.fullName}">Jan Wiśniewski</h1>
+                            <span class="badge text-bg-dark border border-secondary text-accent"
+                                  th:text="${user.role.displayName}">Użytkownik</span>
+                        </div>
+                        <div class="text-secondary small mt-1">
+                            <i class="bi bi-envelope me-1"></i><span th:text="${user.email}">jan@example.com</span>
+                            <span th:if="${user.phone}" class="ms-3">
+                                <i class="bi bi-telephone me-1"></i><span th:text="${user.phone}">+48 600 000 000</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a sec:authorize="hasRole('TRAINER')" th:href="@{/trener}" class="btn btn-outline-dust btn-sm px-3">
+                        <i class="bi bi-clipboard2-pulse me-1"></i>Przejdź do Panelu Trenera
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="btn btn-outline-gym btn-sm px-3">
+                        <i class="bi bi-shield-lock me-1"></i>Przejdź do Panelu Admina
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <!-- 1. STAN KARNETU + FIKCYJNY ZAKUP KARNETU -->
+        <div class="row g-4 mb-4">
+            <!-- Stan obecnego karnetu -->
+            <div class="col-lg-6">
+                <div class="gym-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold text-white mb-0">
+                            <i class="bi bi-person-vcard text-accent me-2"></i>Stan Twojego karnetu
+                        </h4>
+                        <span class="badge fs-6 px-3 py-2"
+                              th:classappend="'text-bg-' + ${membershipStatus.badgeColor}"
+                              th:text="${membershipStatus.displayName}">AKTYWNY</span>
+                    </div>
+
+                    <div th:if="${membership != null}" class="stat-box">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="small text-secondary">Nazwa planu</div>
+                                <div class="fs-5 fw-bold text-white" th:text="${membership.plan.name}">Karnet Open</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-secondary">Data ważności</div>
+                                <div class="fs-5 fw-bold text-accent"
+                                     th:text="${#temporals.format(membership.endDate, 'dd.MM.yyyy')}">30.12.2026</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-secondary">Data rozpoczęcia</div>
+                                <div class="text-light" th:text="${#temporals.format(membership.startDate, 'dd.MM.yyyy')}">01.12.2026</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="small text-secondary">Pozostało dni</div>
+                                <div class="fw-semibold text-white"
+                                     th:text="${membership.active ? (membership.remainingDays + ' dni') : 'Karnet wygasł'}">25 dni</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${membership == null}" class="stat-box text-center py-4">
+                        <i class="bi bi-ticket-detailed fs-2 text-secondary d-block mb-2"></i>
+                        <div class="fw-semibold text-white mb-1">Brak przypisanego karnetu</div>
+                        <p class="small text-secondary mb-0">
+                            Wybierz plan obok i aktywuj dostęp do klubu jednym kliknięciem!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fikcyjny zakup / przedłużenie karnetu -->
+            <div class="col-lg-6">
+                <div class="gym-card p-4 h-100">
+                    <h4 class="fw-bold text-white mb-2">
+                        <i class="bi bi-credit-card-2-front text-accent me-2"></i>Kup lub przedłuż karnet
+                    </h4>
+                    <p class="text-secondary small mb-3">
+                        Symulacja szybkiej płatności online: aktywuje nowy karnet od dzisiaj lub przedłuża Twój obecny aktywny karnet o liczbę dni wybranego planu.
+                    </p>
+
+                    <form th:action="@{/panel/karnet/kup}" method="post"
+                          onsubmit="return confirm('Czy potwierdzasz symulację płatności i zakup/przedłużenie wybranego karnetu?');">
+                        <div class="mb-3">
+                            <label for="planSelect" class="form-label small fw-semibold">Wybierz plan karnetu z oferty</label>
+                            <select id="planSelect" name="planId" class="form-select" required>
+                                <option th:each="plan : ${plans}"
+                                        th:value="${plan.id}"
+                                        th:selected="${selectedPlanId != null ? selectedPlanId == plan.id : plan.featured}"
+                                        th:text="${plan.name + ' — ' + #numbers.formatDecimal(plan.price, 1, 2) + ' zł (' + plan.durationDays + ' dni)'}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-gym w-100 py-2">
+                            <i class="bi bi-check2-circle me-1"></i>
+                            <span th:text="${membership != null and membership.active ? 'Opłać i przedłuż karnet' : 'Opłać i aktywuj karnet od dziś'}">
+                                Opłać i aktywuj karnet
+                            </span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. REZERWACJE TRENINGÓW PERSONALNYCH -->
+        <section id="rezerwacje" class="gym-card p-4 mb-4">
+            <h4 class="fw-bold text-white mb-3">
+                <i class="bi bi-calendar2-check text-accent me-2"></i>Rezerwacje treningów personalnych
+            </h4>
+
+            <div class="row g-4">
+                <!-- Formularz szybkiej rezerwacji -->
+                <div class="col-lg-5">
+                    <div class="stat-box h-100">
+                        <h6 class="fw-bold text-white mb-3">Zarezerwuj nowy termin</h6>
+                        <form th:action="@{/panel/rezerwacja/dodaj}" th:object="${reservationDto}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Trener personalny *</label>
+                                <select th:field="*{trainerId}" class="form-select form-select-sm"
+                                        th:classappend="${#fields.hasErrors('trainerId') ? 'is-invalid' : ''}" required>
+                                    <option value="">-- Wybierz trenera --</option>
+                                    <option th:each="tr : ${trainers}" th:value="${tr.id}"
+                                            th:text="${tr.fullName + ' (' + (tr.specialization != null ? tr.specialization : 'Trener') + ')'}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{trainerId}">Wybierz trenera</div>
+                            </div>
+
+                            <div class="row g-2 mb-3">
+                                <div class="col-7">
+                                    <label class="form-label small fw-semibold">Data *</label>
+                                    <input type="date" th:field="*{trainingDate}" th:min="${minDate}"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('trainingDate') ? 'is-invalid' : ''}" required>
+                                    <div class="invalid-feedback" th:errors="*{trainingDate}">Błąd daty</div>
+                                </div>
+                                <div class="col-5">
+                                    <label class="form-label small fw-semibold">Godzina *</label>
+                                    <input type="time" th:field="*{trainingTime}" min="06:00" max="22:00"
+                                           class="form-control form-control-sm"
+                                           th:classappend="${#fields.hasErrors('trainingTime') ? 'is-invalid' : ''}" required>
+                                    <div class="invalid-feedback" th:errors="*{trainingTime}">Błąd godziny</div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Cel / wiadomość dla trenera (opcjonalnie)</label>
+                                <textarea th:field="*{clientNote}" rows="2" class="form-control form-control-sm"
+                                          placeholder="Np. nauka techniki przysiadów, redukcja..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-gym btn-sm w-100 py-2">
+                                <i class="bi bi-calendar-plus me-1"></i>Zarezerwuj trening
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lista moich rezerwacji -->
+                <div class="col-lg-7">
+                    <h6 class="fw-bold text-white mb-3">Twoje zgłoszone rezerwacje</h6>
+
+                    <div th:if="${#lists.isEmpty(myReservations)}" class="stat-box text-center text-secondary py-4">
+                        Nie masz jeszcze żadnych rezerwacji treningów.
+                    </div>
+
+                    <div class="d-grid gap-3" th:if="${!#lists.isEmpty(myReservations)}">
+                        <div class="stat-box" th:each="res : ${myReservations}">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div>
+                                    <span class="fw-bold text-white" th:text="${res.trainer.fullName}">Marek Kowalski</span>
+                                    <span class="small text-secondary ms-2">
+                                        <i class="bi bi-clock me-1"></i>
+                                        <span th:text="${#temporals.format(res.trainingDateTime, 'dd.MM.yyyy HH:mm')}">06.12.2026 18:00</span>
+                                    </span>
+                                </div>
+                                <span class="badge"
+                                      th:classappend="'text-bg-' + ${res.status.badgeColor}"
+                                      th:text="${res.status.displayName}">OCZEKUJĄCA</span>
+                            </div>
+
+                            <div th:if="${res.clientNote}" class="small text-secondary mb-2">
+                                <strong>Twoja wiadomość:</strong> <span th:text="${res.clientNote}">Cel</span>
+                            </div>
+
+                            <div th:if="${res.trainerReply}" class="p-2 rounded bg-dark border border-secondary small text-light">
+                                <i class="bi bi-chat-left-quote-fill text-accent me-1"></i>
+                                <strong>Odpowiedź od trenera:</strong>
+                                <span th:text="${res.trainerReply}">Wiadomość zwrotna</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. OPINIE UŻYTKOWNIKA -->
+        <section id="opinie" class="gym-card p-4 mb-4">
+            <h4 class="fw-bold text-white mb-3">
+                <i class="bi bi-star-fill text-accent me-2"></i>Twoje opinie o siłowni
+            </h4>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="stat-box h-100">
+                        <h6 class="fw-bold text-white mb-3">Wystaw nową opinię</h6>
+                        <form th:action="@{/panel/opinie/dodaj}" th:object="${reviewDto}" method="post" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Ocena (1–5) *</label>
+                                <select th:field="*{rating}" class="form-select form-select-sm"
+                                        th:classappend="${#fields.hasErrors('rating') ? 'is-invalid' : ''}">
+                                    <option value="5">5 &#9733;&#9733;&#9733;&#9733;&#9733; – Doskonale</option>
+                                    <option value="4">4 &#9733;&#9733;&#9733;&#9733; – Bardzo dobrze</option>
+                                    <option value="3">3 &#9733;&#9733;&#9733; – Dobrze</option>
+                                    <option value="2">2 &#9733;&#9733; – Przeciętnie</option>
+                                    <option value="1">1 &#9733; – Słabo</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{rating}">Wybierz ocenę</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Treść opinii *</label>
+                                <textarea th:field="*{content}" rows="3" class="form-control form-control-sm"
+                                          th:classappend="${#fields.hasErrors('content') ? 'is-invalid' : ''}"
+                                          placeholder="Podziel się swoją opinią o siłowni (min. 5 znaków)..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{content}">Wpisz treść opinii</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gym btn-sm w-100 py-2">
+                                <i class="bi bi-send me-1"></i>Dodaj opinię
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <h6 class="fw-bold text-white mb-3">Wystawione przez Ciebie opinie</h6>
+                    <div th:if="${#lists.isEmpty(myReviews)}" class="stat-box text-center text-secondary py-4">
+                        Nie wystawiłeś jeszcze żadnej opinii.
+                    </div>
+
+                    <div class="d-grid gap-3" th:if="${!#lists.isEmpty(myReviews)}">
+                        <div class="stat-box" th:each="rev : ${myReviews}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="text-gold">
+                                    <i th:each="star : ${#numbers.sequence(1, 5)}"
+                                       class="bi"
+                                       th:classappend="${star <= rev.rating ? 'bi-star-fill' : 'bi-star'}"></i>
+                                    <span class="small text-secondary ms-2"
+                                          th:text="${#temporals.format(rev.createdAt, 'dd.MM.yyyy HH:mm')}">04.12.2026</span>
+                                </div>
+
+                                <form th:action="@{/panel/opinie/usun/{id}(id=${rev.id})}" method="post"
+                                      onsubmit="return confirm('Czy na pewno chcesz usunąć tę opinię?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash me-1"></i>Usuń
+                                    </button>
+                                </form>
+                            </div>
+                            <p class="small text-light mb-0" th:text="${rev.content}">Treść opinii</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. USTAWIENIA KONTA (ZMIANA HASŁA + USUNIĘCIE KONTA) -->
+        <section id="ustawienia" class="row g-4">
+            <!-- Zmiana hasła -->
+            <div class="col-lg-6">
+                <div class="gym-card p-4 h-100">
+                    <h4 class="fw-bold text-white mb-3">
+                        <i class="bi bi-key-fill text-accent me-2"></i>Zmiana hasła
+                    </h4>
+
+                    <form th:action="@{/panel/haslo/zmien}" th:object="${passwordChangeDto}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Obecne hasło *</label>
+                            <input type="password" th:field="*{currentPassword}" class="form-control form-control-sm"
+                                   th:classappend="${#fields.hasErrors('currentPassword') ? 'is-invalid' : ''}" required>
+                            <div class="invalid-feedback" th:errors="*{currentPassword}">Błędne obecne hasło</div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold">Nowe hasło * (min. 5 znaków)</label>
+                                <input type="password" th:field="*{newPassword}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('newPassword') ? 'is-invalid' : ''}" required>
+                                <div class="invalid-feedback" th:errors="*{newPassword}">Błąd nowego hasła</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="form-label small fw-semibold">Potwierdź nowe hasło *</label>
+                                <input type="password" th:field="*{confirmNewPassword}" class="form-control form-control-sm"
+                                       th:classappend="${#fields.hasErrors('confirmNewPassword') ? 'is-invalid' : ''}" required>
+                                <div class="invalid-feedback" th:errors="*{confirmNewPassword}">Hasła nie są zgodne</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-gym btn-sm px-4 py-2">
+                            <i class="bi bi-check2 me-1"></i>Zapisz nowe hasło
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Usunięcie własnego konta -->
+            <div class="col-lg-6">
+                <div class="gym-card p-4 h-100 border-danger border-opacity-50 d-flex flex-column">
+                    <h4 class="fw-bold text-danger mb-2">
+                        <i class="bi bi-exclamation-octagon-fill me-2"></i>Strefa niebezpieczna – usunięcie konta
+                    </h4>
+                    <p class="text-secondary small flex-grow-1">
+                        Usunięcie konta spowoduje bezpowrotne, kaskadowe skasowanie Twojego profilu, aktywnego karnetu, wystawionych opinii oraz historii rezerwacji treningów, a następnie automatyczne wylogowanie.
+                    </p>
+
+                    <form th:action="@{/panel/konto/usun}" method="post"
+                          onsubmit="return confirm('UWAGA: Czy na pewno chcesz trwale usunąć swoje konto wraz z karnetem, opiniami i rezerwacjami? Tej operacji nie można cofnąć.');">
+                        <button type="submit" class="btn btn-danger btn-sm px-4 py-2">
+                            <i class="bi bi-person-x-fill me-1"></i>Usuń moje konto na stałe
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

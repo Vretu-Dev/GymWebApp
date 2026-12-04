@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="dark"
+      xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trenerzy personalni')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main>
+    <header class="page-header">
+        <div class="container">
+            <span class="text-accent fw-bold text-uppercase small">Kadra ekspercka</span>
+            <h1 class="fw-bold text-white mt-1 mb-2">Nasi trenerzy personalni</h1>
+            <p class="text-secondary mb-0">
+                Poznaj certyfikowanych specjalistów GymRats i zarezerwuj indywidualną sesję treningową dopasowaną do Twoich celów.
+            </p>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4">
+            <div class="col-md-6" th:each="trainer : ${trainers}">
+                <div class="gym-card gym-card-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="avatar-circle" th:text="${trainer.initials}">MK</div>
+                        <div>
+                            <h3 class="h4 fw-bold text-white mb-1" th:text="${trainer.fullName}">Marek Kowalski</h3>
+                            <span class="badge text-bg-dark border border-secondary text-accent"
+                                  th:text="${trainer.specialization != null and !trainer.specialization.isBlank() ? trainer.specialization : 'Trening personalny i siłowy'}">
+                                Specjalizacja
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="text-secondary flex-grow-1 mb-4"
+                       th:text="${trainer.bio != null and !trainer.bio.isBlank() ? trainer.bio : 'Doświadczony trener personalny wspierający podopiecznych na każdym poziomie zaawansowania.'}">
+                        Opis trenera...
+                    </p>
+
+                    <div class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-3 mt-auto">
+                        <span class="small text-secondary">
+                            <i class="bi bi-patch-check-fill text-accent me-1"></i>Certyfikowany trener
+                        </span>
+                        <a th:href="@{/rezerwacja(trainerId=${trainer.id})}" class="btn btn-gym px-4">
+                            <i class="bi bi-calendar2-check-fill me-1"></i>Zarezerwuj trening
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(trainers)}">
+                <div class="gym-card p-5 text-center text-secondary">
+                    Aktualnie brak przypisanych trenerów personalnych.
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
